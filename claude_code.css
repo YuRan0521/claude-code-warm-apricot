@@ -1,0 +1,703 @@
+/* =========================================================
+   Cherry Studio · Claude Code 主题
+   ---------------------------------------------------------
+   仿 Claude Code 桌面端的观感：暖橙主色、奶油纸底、细线分隔、
+   圆角气泡与 Anthropic 字体。
+
+   适用  Cherry Studio 2.2.8 及以上
+   用法  设置 → 外观 → 自定义 CSS，整段粘贴，深浅色自动切换
+
+   配色  浅色  apricot 纸底 #f2c697 / 卡片 #f9e1c6 / 主色 #c25300
+         深色  #181715 底 / #252320 卡片 / 主色 #cc785c / 输入框 #231a14
+   字体  Anthropic Sans / Serif / Mono：本机已装则用本地字体，
+         未装时从 Anthropic 的 CDN 取；中文用 Noto Serif CJK SC，回退系统衬线
+         代码字体沿用「设置 → 外观 → 代码字体」里选的那款，没选才用 Anthropic Mono
+   说明  只覆盖 Cherry 的语义变量（--background / --primary 等）和少量
+         稳定钩子（data-ui、data-* 属性），不依赖内部哈希类名。
+   ========================================================= */
+
+/* ---------- 字体：本地优先，没装再从 Anthropic 的 CDN 下载 ---------- */
+@font-face {
+  font-family: "Anthropic Sans";
+  src: local("AnthropicSans-Regular"), local("Anthropic Sans"), url("https://claude.com/_next/static/media/AnthropicSans_Roman_Web-s.p.050e7498.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Anthropic Sans";
+  src: local("AnthropicSans-Bold"), local("Anthropic Sans"), url("https://claude.com/_next/static/media/AnthropicSans_Roman_Web-s.p.050e7498.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Anthropic Sans";
+  src: local("AnthropicSans-Italic"), local("Anthropic Sans"), url("https://claude.com/_next/static/media/AnthropicSans_Italic_Web-s.p.6550bf15.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Anthropic Sans";
+  src: local("AnthropicSans-BoldItalic"), local("Anthropic Sans"), url("https://claude.com/_next/static/media/AnthropicSans_Italic_Web-s.p.6550bf15.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: "Anthropic Serif";
+  src: local("AnthropicSerif-Regular"), local("Anthropic Serif"), url("https://claude.com/_next/static/media/AnthropicSerif_Roman_Web-s.p.c28786b4.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Serif";
+  src: local("AnthropicSerif-Bold"), local("Anthropic Serif"), url("https://claude.com/_next/static/media/AnthropicSerif_Roman_Web-s.p.c28786b4.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Serif";
+  src: local("AnthropicSerif-Italic"), local("Anthropic Serif"), url("https://claude.com/_next/static/media/AnthropicSerif_Italic_Web-s.p.43888cc6.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Serif";
+  src: local("AnthropicSerif-BoldItalic"), local("Anthropic Serif"), url("https://claude.com/_next/static/media/AnthropicSerif_Italic_Web-s.p.43888cc6.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Mono";
+  src: local("AnthropicMono-Regular"), local("Anthropic Mono"), url("https://claude.com/_next/static/media/AnthropicMono_Roman_Web-s.p.80d4607c.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Mono";
+  src: local("AnthropicMono-Bold"), local("Anthropic Mono"), url("https://claude.com/_next/static/media/AnthropicMono_Roman_Web-s.p.80d4607c.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Mono";
+  src: local("AnthropicMono-Italic"), local("Anthropic Mono"), url("https://claude.com/_next/static/media/AnthropicMono_Italic_Web-s.p.39343088.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anthropic Mono";
+  src: local("AnthropicMono-BoldItalic"), local("Anthropic Mono"), url("https://claude.com/_next/static/media/AnthropicMono_Italic_Web-s.p.39343088.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------- 浅色：apricot 纸底 ----------
+   三层表面 #f2c697 → #f5d3ae → #f9e1c6
+   文字 #2b1608 / #5e3a20，主色 #c25300（hover #d85c00） */
+:root,
+:root:not(.dark) {
+  --background: #f2c697;
+  --background-subtle: #f5d3ae;
+  --card: #f9e1c6;
+  --card-foreground: #2b1608;
+  --popover: #f9e1c6;
+  --popover-foreground: #2b1608;
+  --muted: #f5d3ae;
+  --muted-foreground: #5e3a20;
+  --accent: #f5d3ae;
+  --accent-foreground: #2b1608;
+  --secondary: #f5d3ae;
+  --secondary-foreground: #2b1608;
+  --foreground: #2b1608;
+  --foreground-tertiary: #5e3a20;
+  --foreground-disabled: #966e4c;
+
+  --border: rgba(43, 22, 8, 0.14);
+  --border-subtle: rgba(43, 22, 8, 0.08);
+  --border-strong: rgba(43, 22, 8, 0.22);
+  --border-selected: #c25300;
+  --input: rgba(43, 22, 8, 0.14);
+  --ring: #c25300;
+  --primary: #c25300;
+  --primary-hover: #d85c00;
+  --primary-foreground: #ffffff;
+  --link: #c25300 !important;
+  --error: #d23a2a;
+
+  --sidebar: #f5d3ae;
+  --sidebar-foreground: #2b1608;
+  --sidebar-accent: #f9e1c6;
+  --sidebar-accent-foreground: #2b1608;
+  --sidebar-border: rgba(43, 22, 8, 0.12);
+  --sidebar-ring: #c25300;
+
+  --chat-user: rgba(43, 22, 8, 0.06);
+  --reference: rgba(194, 83, 0, 0.22);
+  --reference-foreground: #2b1608;
+  --reference-subtle: rgba(194, 83, 0, 0.12);
+  --code-block: #f9e1c6;
+  --inline-code: rgba(43, 22, 8, 0.06);
+  --inline-code-foreground: #c25300;
+
+  --cs-primary: #c25300;
+  --composer-surface: #f9e1c6;
+  --chat-message-well: #f2c697;
+  --chat-message-well-solid: #f2c697;
+  --radius: 0.5rem;
+
+  /* 字体：拉丁/数字 Anthropic Sans，中文 Noto Serif CJK SC；
+     代码字体优先用设置里选的（--app-user-code-font-family），没选才用 Anthropic Mono */
+  --font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, Roboto, sans-serif;
+  --font-family-serif: "Anthropic Serif", "Noto Serif SC", serif;
+  --code-font-family: var(--app-user-code-font-family, "JetBrains Mono"), "Anthropic Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --font-sans: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, Roboto, sans-serif;
+  --font-mono: var(--app-user-code-font-family, "JetBrains Mono"), "Anthropic Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* 侧栏列表行状态 */
+  --resource-list-row-selected: #f9e1c6;
+  --resource-list-row-hover: #f5d3ae;
+  --resource-list-row-active: #f9e1c6;
+}
+
+/* ---------- 深色：暖调深灰，输入框略偏暖 ---------- */
+:root.dark,
+html.dark {
+  --background: #181715;
+  --background-subtle: #1f1e1b;
+  --card: #252320;
+  --card-foreground: #faf9f5;
+  --popover: #252320;
+  --popover-foreground: #faf9f5;
+  --muted: #1f1e1b;
+  --muted-foreground: #a09d96;
+  --accent: #252320;
+  --accent-foreground: #faf9f5;
+  --secondary: #252320;
+  --secondary-foreground: #faf9f5;
+  --foreground: #faf9f5;
+  --foreground-tertiary: #a09d96;
+  --foreground-disabled: #a09d96;
+
+  --border: #3a3935;
+  --border-subtle: #2f2e2b;
+  --border-strong: #4a4843;
+  --border-selected: #cc785c;
+  --input: #3a3935;
+  --ring: #cc785c;
+  --primary: #cc785c;
+  --primary-hover: #a9583e;
+  --primary-foreground: #fff;
+  --link: #cc785c !important;
+
+  --sidebar: #181715;
+  --sidebar-foreground: #a09d96;
+  --sidebar-accent: #252320;
+  --sidebar-accent-foreground: #faf9f5;
+  --sidebar-border: #2f2e2b;
+  --sidebar-ring: #cc785c;
+
+  --chat-user: rgba(255, 255, 255, 0.08);
+  --reference: rgba(204, 120, 92, 0.28);
+  --reference-foreground: #faf9f5;
+  --reference-subtle: rgba(204, 120, 92, 0.14);
+  --code-block: #1f1e1b;
+  --inline-code: #1f1e1b;
+  --inline-code-foreground: #e8a48c;
+
+  --cs-primary: #cc785c;
+  --composer-surface: #231a14;
+  --chat-message-well: #181715;
+  --chat-message-well-solid: #181715;
+
+  --resource-list-row-selected: rgba(224, 150, 120, 0.16);
+  --resource-list-row-hover: rgba(224, 150, 120, 0.08);
+  --resource-list-row-active: rgba(224, 150, 120, 0.12);
+}
+
+/* 应用的 .dark 会把 --link 指向蓝色，这里按类名再压一次 */
+.dark {
+  --link: #cc785c !important;
+}
+
+/* 深色输入框比卡片略偏暖，代码块边框略收一点 */
+:root.dark #inputbar {
+  background-color: #231a14;
+}
+:root.dark [data-ui~='part:code-block'],
+:root.dark .code-block {
+  border-color: #2f2e2b;
+}
+
+/* ---------- 字体与正文 ---------- */
+body,
+html {
+  font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, Roboto, sans-serif !important;
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cherry 在 @layer app 的 body[os=windows] 上写死了 --font-family，
+   层级样式在 body 上压过 :root 继承，所以三个字体变量要在 body 上再声明一次 */
+body {
+  --font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  --font-family-serif: "Anthropic Serif", "Noto Serif SC", serif;
+  --code-font-family: var(--app-user-code-font-family, "JetBrains Mono"), "Anthropic Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+.message-assistant .message-content-container,
+.message-assistant .markdown {
+  font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", serif !important;
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: -0.003em;
+  color: var(--foreground);
+}
+
+.message-user .message-content-container {
+  font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", serif !important;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-family);
+}
+
+code {
+  font-family: var(--code-font-family);
+}
+
+/* ---------- 划词 ---------- */
+::selection {
+  background-color: color-mix(in srgb, var(--primary) 38%, transparent);
+}
+
+/* ---------- 按钮 ---------- */
+button[data-variant='default'],
+button[data-variant='emphasis'] {
+  background-color: var(--primary);
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 0 16px;
+  height: 36px;
+  transition: background-color 0.2s ease;
+}
+button[data-variant='default']:hover,
+button[data-variant='emphasis']:hover {
+  background-color: var(--primary-hover);
+}
+
+button[data-variant='outline'],
+button[data-variant='ghost'] {
+  background-color: transparent;
+  border: none;
+  color: var(--foreground);
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+button[data-variant='outline']:hover,
+button[data-variant='ghost']:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+:root.dark button[data-variant='outline']:hover,
+:root.dark button[data-variant='ghost']:hover {
+  color: #fff;
+}
+
+/* ---------- 发送 / 停止按钮 ----------
+   发送：span[data-ui="chat.composer.action.send"] 内层 span.rounded-full 画圆底
+   停止：button[data-ui="chat.composer.action.pause"]，内含 lucide CirclePause */
+span[data-ui='chat.composer.action.send'] > span.rounded-full {
+  transition: background-color 0.2s ease;
+}
+span[data-ui='chat.composer.action.send']:not([aria-disabled='true']):hover > span.rounded-full {
+  background-color: var(--primary-hover);
+}
+
+button[data-ui='chat.composer.action.pause'] {
+  background-color: var(--background-subtle) !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease !important;
+}
+button[data-ui='chat.composer.action.pause']:hover {
+  background-color: var(--accent) !important;
+}
+button[data-ui='chat.composer.action.pause'] svg {
+  display: none !important;
+}
+button[data-ui='chat.composer.action.pause']::before {
+  content: '' !important;
+  display: block !important;
+  width: 11px !important;
+  height: 11px !important;
+  background-color: var(--muted-foreground) !important;
+  border-radius: 2px !important;
+}
+
+/* ---------- 消息气泡 ---------- */
+.message-user .message-content-container {
+  background-color: var(--chat-user);
+  border-radius: 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.message-assistant .message-content-container {
+  padding-left: 0;
+}
+
+.message-user .message-header {
+  display: none;
+}
+
+#messages {
+  padding-bottom: 40px;
+}
+
+/* ---------- 输入框 ---------- */
+#inputbar {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+:root.dark #inputbar {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+}
+/* 聚焦：主色描边 + 1px 内圈，圆角处线条不显细 */
+#inputbar:focus-within,
+:root.dark #inputbar:focus-within {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent) !important;
+}
+
+/* ---------- 代码块 ---------- */
+[data-ui~='part:code-block'],
+.code-block {
+  background-color: var(--code-block);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--foreground);
+  font-family: var(--code-font-family);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.code-block-header {
+  background-color: var(--background-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--muted-foreground);
+  font-family: var(--font-family);
+  font-size: 12px;
+}
+/* ---------- Markdown ---------- */
+/* 链接：不依赖 --link（应用的深色变量会把它指回蓝色），直接锁成主色 */
+.markdown a,
+.markdown a:link,
+.markdown a:visited,
+.markdown a:hover,
+.markdown a:active,
+.message-assistant a,
+.message-user a,
+a.text-link,
+a[data-ui='markdown.link'] {
+  color: var(--primary) !important;
+  -webkit-text-fill-color: var(--primary) !important;
+  text-decoration: none;
+  text-decoration-color: var(--primary) !important;
+  background-image: linear-gradient(to right, var(--primary), var(--primary)) !important;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  padding-bottom: 2px;
+}
+.markdown a:hover,
+a.text-link:hover,
+a[data-ui='markdown.link']:hover {
+  background-size: 100% 2px;
+}
+
+/* 引用上标：所在 <a> 的下划线同样走主色 */
+.markdown a:has(sup[data-citation]) {
+  color: var(--primary) !important;
+  background-image: linear-gradient(to right, var(--primary), var(--primary)) !important;
+  text-decoration-color: var(--primary) !important;
+}
+.markdown sup[data-citation],
+.markdown sup[data-citation] * {
+  text-decoration-color: var(--primary) !important;
+}
+
+.markdown blockquote {
+  border-left: 3px solid var(--primary) !important;
+  background-color: color-mix(in srgb, var(--markdown-content-background) 68%, var(--primary) 11%) !important;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  padding: 8px 16px;
+  margin: 12px 0;
+  color: var(--foreground) !important;
+  font-style: normal !important;
+}
+
+/* 浅色引用块：卡片底色 + 细边框，和纸底拉开层次 */
+:root:not(.dark) .markdown blockquote {
+  background-color: #f9e1c6 !important;
+  border: 1px solid rgba(194, 83, 0, 0.3) !important;
+  border-left: 3px solid var(--primary) !important;
+  box-shadow: 0 1px 2px rgba(43, 22, 8, 0.06);
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  font-family: var(--font-family-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--foreground);
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+}
+
+/* 列表符号：主色 */
+.markdown ul {
+  list-style-type: disc !important;
+}
+.markdown ol {
+  list-style-type: decimal !important;
+}
+.markdown li::marker {
+  color: var(--primary) !important;
+}
+.markdown li > ul > li::marker {
+  color: var(--primary);
+  opacity: 0.65;
+}
+.markdown ol li::marker {
+  color: var(--primary) !important;
+  font-weight: 600;
+}
+
+/* ---------- 版式 ---------- */
+
+/* 表格：细线网格，表头主色字 */
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0 1.1em;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.markdown th,
+.markdown td {
+  border: 1px solid var(--border-subtle);
+  padding: 7px 11px;
+  vertical-align: top;
+}
+.markdown th {
+  background: var(--background-subtle);
+  color: var(--primary);
+  font-weight: 600;
+  text-align: left;
+}
+
+/* 分隔线 */
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.2em 0;
+}
+
+/* ==高亮== */
+.markdown mark {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 0.05em 0.3em;
+}
+
+/* 斜体：中文不倾斜，改用主色 + 半粗来强调（不再是弱化灰） */
+.markdown em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* 删除线：去掉横线，用中性灰底块标记，字色同正文 */
+.markdown del,
+.markdown s {
+  text-decoration: none !important;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-radius: 3px;
+  padding: 0 0.25em;
+}
+
+/* 一级标题：左竖条 + 底线 */
+.markdown h1 {
+  border-left: 5px solid var(--primary);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 0 6px 12px;
+}
+
+/* 二至六级标题：右侧延伸线 */
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.markdown h2::after,
+.markdown h3::after,
+.markdown h4::after,
+.markdown h5::after,
+.markdown h6::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1.5px;
+  background: var(--primary);
+  opacity: 0.8;
+}
+.markdown h2::after {
+  height: 2px;
+}
+
+/* 输入框占位符 */
+#inputbar textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.6;
+}
+
+/* ---------- 顶部 Tab 栏 ---------- */
+[data-ui='app.focused-tab-button'] {
+  border-radius: 8px;
+  padding: 2px 4px;
+  transition: background-color 0.2s ease;
+}
+[data-ui='app.focused-tab-button']:hover {
+  background-color: var(--accent);
+}
+[data-tab-id] {
+  transition: background-color 0.2s ease;
+}
+[data-tab-divider] {
+  width: 1px;
+  height: 16px;
+  background-color: var(--border);
+  margin: 0 2px;
+  border-radius: 1px;
+}
+[data-tab-divider][data-visible='false'] {
+  opacity: 0;
+}
+
+/* ---------- 导航栏底部渐变消隐 ----------
+   挂在整条 [data-conversation-shell-topbar]（w-full，含右侧图标区）上，
+   只挂 .home-navbar/.agent-navbar 会漏掉右侧一截 */
+[data-conversation-shell-topbar] {
+  position: relative;
+  z-index: 10;
+}
+[data-conversation-shell-topbar]::after {
+  content: '';
+  position: absolute;
+  bottom: -40px;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 70%, transparent) 30%,
+    color-mix(in srgb, var(--background) 30%, transparent) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+/* 会话详情卡片要压在渐变之上 */
+[data-agent-details-inline] {
+  z-index: 20;
+}
+
+/* ---------- 侧边栏列表项 ---------- */
+[data-resource-list-item-row] {
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+[data-resource-list-item-row]:hover {
+  background-color: var(--accent);
+}
+[data-resource-list-item-row][data-state='active'],
+[data-resource-list-item-row][aria-current='true'] {
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--foreground);
+}
+
+/* ---------- 滚动条 ---------- */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;   /* 留一圈空隙，滚动条看起来更细 */
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* ---------- 过渡：仅淡入 ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+[data-slot='tabs-content'],
+#home-page,
+.conversation-navigation-pane {
+  animation: fadeIn 0.2s ease;
+}
