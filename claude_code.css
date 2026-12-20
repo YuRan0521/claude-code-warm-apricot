@@ -269,7 +269,7 @@ body {
   font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", serif !important;
   font-size: 16px;
   line-height: 1.7;
-  letter-spacing: -0.003em;
+  letter-spacing: 0.015em;
   color: var(--foreground);
 }
 
@@ -277,6 +277,7 @@ body {
   font-family: "Anthropic Sans", "Noto Serif CJK SC", "Songti SC", serif !important;
   font-size: 16px;
   line-height: 1.6;
+  letter-spacing: 0.015em;
   color: var(--foreground);
 }
 
@@ -488,7 +489,7 @@ a[data-ui='markdown.link']:hover {
 .markdown h6 {
   font-family: var(--font-family-serif);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1.3;
   color: var(--foreground);
   margin-top: 1.6em;
@@ -700,4 +701,12 @@ a[data-ui='markdown.link']:hover {
 #home-page,
 .conversation-navigation-pane {
   animation: fadeIn 0.2s ease;
+}
+
+/* ---------- 用量分布图悬停：隐藏多行 tooltip 卡片 + 让 axisPointer 阴影带透明（不遮挡柱子） ---------- */
+[data-ui='settings.usage-distribution-chart'] [data-ui='ui.echarts.img'] > div[style*='z-index: 9999999']:has(> div > div > div > div:nth-child(3)) {
+  display: none !important;
+}
+:root:has([data-ui='settings.usage-distribution-chart']) {
+  --muted: transparent !important;
 }
