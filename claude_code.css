@@ -703,10 +703,7 @@ a[data-ui='markdown.link']:hover {
   animation: fadeIn 0.2s ease;
 }
 
-/* ---------- 用量分布图悬停：隐藏多行 tooltip 卡片 + 让 axisPointer 阴影带透明（不遮挡柱子） ---------- */
-[data-ui='settings.usage-distribution-chart'] [data-ui='ui.echarts.img'] > div[style*='z-index: 9999999']:has(> div > div > div > div:nth-child(3)) {
-  display: none !important;
-}
+/* ---------- 用量分布图悬停：让 axisPointer 阴影带透明（不遮挡柱子），tooltip 正常显示 ---------- */
 :root:has([data-ui='settings.usage-distribution-chart']) {
   --muted: transparent !important;
 }
