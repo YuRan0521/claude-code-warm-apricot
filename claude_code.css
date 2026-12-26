@@ -721,3 +721,24 @@ a[data-ui='markdown.link']:hover {
   font-size: 14px !important;
   line-height: 1.65 !important;
 }
+
+/* ---------- 异常 Setext 标题兜底：标题里混入文件链接（工具输出的纯文本被误解析成多行标题）时，不用 flex 延伸线，按正文排版 ---------- */
+.markdown h2:has(a),
+.markdown h3:has(a),
+.markdown h4:has(a),
+.markdown h5:has(a),
+.markdown h6:has(a) {
+  display: block;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.markdown h2:has(a)::after,
+.markdown h3:has(a)::after,
+.markdown h4:has(a)::after,
+.markdown h5:has(a)::after,
+.markdown h6:has(a)::after {
+  display: none;
+}
