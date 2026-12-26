@@ -742,3 +742,46 @@ a[data-ui='markdown.link']:hover {
 .markdown h6:has(a)::after {
   display: none;
 }
+
+/* ---------- 助手非正文文本统一：推理、思考摘要、工具调用标题/详情等一律 14px / 1.65 / muted-foreground ---------- */
+.message-assistant [data-ui='chat.thinking-block'],
+.message-assistant [data-ui='chat.thinking-block'] .markdown,
+.message-assistant [data-ui='chat.thinking-effect'],
+.message-assistant [data-ui='chat.external-tool-details'] .markdown,
+.message-assistant [data-ui='chat.agent-tool-disclosure-label'],
+.message-assistant [data-ui='chat.render-semantic-title'],
+.message-assistant [data-ui='chat.render-with-elapsed'],
+.message-assistant [data-ui='chat.tool-block-group'],
+.message-assistant [data-ui='chat.label'],
+.message-assistant [data-ui='chat.description'],
+.message-assistant [data-ui='chat.stats'],
+.message-assistant [data-ui='chat.agent-file-diff-view'],
+.message-assistant [data-ui='chat.message-process-group.live-tool-group-header'] {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  color: var(--muted-foreground) !important;
+}
+
+/* 工具详情正文里可能出现的 Markdown 语义块（标题 / 斜体 / 加粗）还原成普通文字，不再放大、变衬线或变主色 */
+[data-ui='chat.external-tool-details'] .markdown :is(h1, h2, h3, h4, h5, h6) {
+  display: block !important;
+  margin: 0.6em 0 0.3em !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  color: inherit !important;
+  overflow-wrap: anywhere;
+}
+[data-ui='chat.external-tool-details'] .markdown :is(h1, h2, h3, h4, h5, h6)::after {
+  content: none !important;
+  display: none !important;
+}
+[data-ui='chat.external-tool-details'] .markdown :is(em, i, strong, b) {
+  font-style: normal !important;
+  font-weight: 400 !important;
+  color: inherit !important;
+}
