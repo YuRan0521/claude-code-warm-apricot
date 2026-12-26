@@ -715,3 +715,9 @@ a[data-ui='markdown.link']:hover {
   line-height: 1.65 !important;
   color: var(--muted-foreground) !important;
 }
+
+/* ---------- 外部工具调用详情：返回内容正文（Markdown）字号与推理内容一致（14px） ---------- */
+[data-ui='chat.external-tool-details'] .markdown {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
