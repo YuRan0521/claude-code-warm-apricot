@@ -743,20 +743,11 @@ a[data-ui='markdown.link']:hover {
   display: none;
 }
 
-/* ---------- 助手非正文文本统一：推理、思考摘要、工具调用标题/详情等一律 14px / 1.65 / muted-foreground ---------- */
+/* ---------- 推理内容 / 思考摘要 / 工具详情正文统一 14px / 1.65 / muted-foreground（工具调用标题、描述、统计、分组状态行保持原有样式） ---------- */
 .message-assistant [data-ui='chat.thinking-block'],
 .message-assistant [data-ui='chat.thinking-block'] .markdown,
 .message-assistant [data-ui='chat.thinking-effect'],
-.message-assistant [data-ui='chat.external-tool-details'] .markdown,
-.message-assistant [data-ui='chat.agent-tool-disclosure-label'],
-.message-assistant [data-ui='chat.render-semantic-title'],
-.message-assistant [data-ui='chat.render-with-elapsed'],
-.message-assistant [data-ui='chat.tool-block-group'],
-.message-assistant [data-ui='chat.label'],
-.message-assistant [data-ui='chat.description'],
-.message-assistant [data-ui='chat.stats'],
-.message-assistant [data-ui='chat.agent-file-diff-view'],
-.message-assistant [data-ui='chat.message-process-group.live-tool-group-header'] {
+.message-assistant [data-ui='chat.external-tool-details'] .markdown {
   font-size: 14px !important;
   line-height: 1.65 !important;
   color: var(--muted-foreground) !important;
