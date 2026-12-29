@@ -776,3 +776,22 @@ a[data-ui='markdown.link']:hover {
   font-weight: 400 !important;
   color: inherit !important;
 }
+
+/* ---------- 含行内元素的标题（行内代码 / 加粗 / 斜体 / 公式等）：标题不能当 flex 容器，否则各片段会被挤成一列列竖排；改为水平流式排版并去掉右侧延伸线 ---------- */
+.markdown h2:has(> *),
+.markdown h3:has(> *),
+.markdown h4:has(> *),
+.markdown h5:has(> *),
+.markdown h6:has(> *) {
+  display: block !important;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+.markdown h2:has(> *)::after,
+.markdown h3:has(> *)::after,
+.markdown h4:has(> *)::after,
+.markdown h5:has(> *)::after,
+.markdown h6:has(> *)::after {
+  content: none !important;
+  display: none !important;
+}
