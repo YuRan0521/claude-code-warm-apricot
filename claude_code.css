@@ -756,8 +756,7 @@ a[data-ui='markdown.link']:hover {
 /* 工具详情正文里可能出现的 Markdown 语义块（标题 / 斜体 / 加粗）还原成普通文字，不再放大、变衬线或变主色 */
 [data-ui='chat.external-tool-details'] .markdown :is(h1, h2, h3, h4, h5, h6) {
   display: block !important;
-  position: static !important;
-  width: auto !important;
+  overflow: visible !important;
   margin: 0.6em 0 0.3em !important;
   padding: 0 !important;
   border: 0 !important;
@@ -779,19 +778,14 @@ a[data-ui='markdown.link']:hover {
   color: inherit !important;
 }
 
-/* ---------- 含行内元素的标题（行内代码 / 加粗 / 斜体 / 公式等）：标题不能当 flex 容器，否则各片段会被挤成一列列竖排；改为水平流式排版，并用绝对定位的伪元素把右侧延伸线补回来（单行有线、换行后无线，与原样式一致） ---------- */
-.markdown {
-  container-type: inline-size;
-}
+/* ---------- 含行内元素的标题（行内代码 / 加粗 / 斜体 / 公式等）：标题不能当 flex 容器，否则各片段会被挤成一列列竖排；改为普通水平流式排版，再用「inline-block 伪元素 + 负右外边距 + overflow 裁剪」画右侧延伸线（单行接在文字后，折行时接在最后一行文字后） ---------- */
 .markdown h2:has(> *):not(:has(a)),
 .markdown h3:has(> *):not(:has(a)),
 .markdown h4:has(> *):not(:has(a)),
 .markdown h5:has(> *):not(:has(a)),
 .markdown h6:has(> *):not(:has(a)) {
-  position: relative;
   display: block !important;
-  width: fit-content;
-  max-width: 100%;
+  overflow: hidden;
   overflow-wrap: anywhere;
   text-wrap: wrap;
 }
@@ -801,13 +795,12 @@ a[data-ui='markdown.link']:hover {
 .markdown h5:has(> *):not(:has(a))::after,
 .markdown h6:has(> *):not(:has(a))::after {
   content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: calc(100% + 14px);
-  top: 0.65em;
-  transform: translateY(-50%);
-  width: calc(100cqw - 100% - 14px);
+  display: inline-block !important;
+  vertical-align: middle;
+  width: 100%;
   height: 1.5px;
+  margin-left: 14px;
+  margin-right: -100%;
   background: var(--primary);
   opacity: 0.8;
 }
