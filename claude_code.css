@@ -418,6 +418,30 @@ button[data-ui='chat.composer.action.pause']::before {
   border: 1px solid var(--border-subtle);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
+
+/* 极简模式的「强调用户气泡」：Cherry 2.2.12 在极简模式下给用户消息加
+   .message-user-bubble-emphasized，深色时用「--card-foreground 94% + --primary-foreground」
+   混出浅色气泡、文字取 --primary-foreground（默认主题里 --primary-foreground 是深色，
+   即浅底深字）。本主题深色 --primary-foreground 为白色，会变成浅底白字（一坨白）。
+   这里让强调气泡在深色下继续用本主题的深色气泡：半透明浅底 + 浅色字，保留 24px 大圆角；
+   派生变量一并用回深色值，避免 Cherry 按浅底重新混出来的浅色边框 / 代码底色；
+   --link / --primary 也拉回主色，否则引用上标和链接会变回 Cherry 的蓝色。 */
+.message-user .message-content-container.message-user-bubble-emphasized {
+  border-radius: 24px;
+}
+:root.dark .message-user-bubble-emphasized,
+.dark .message-user-bubble-emphasized {
+  --chat-user: rgba(255, 255, 255, 0.08);
+  --foreground: #faf9f5;
+  --muted-foreground: #a09d96;
+  --foreground-tertiary: #a09d96;
+  --border-subtle: #2f2e2b;
+  --background-subtle: #1f1e1b;
+  --primary-foreground: #faf9f5;
+  /* Cherry 在强调气泡上把 --link / --primary 指向 --info 混出的蓝色，这里拉回主色 */
+  --link: #cc785c;
+  --primary: #cc785c;
+}
 .message-assistant .message-content-container {
   padding-left: 0;
 }
@@ -696,6 +720,16 @@ a[data-ui='markdown.link']:hover {
    09  界面细节
    ========================================================= */
 
+/* 浅色顶栏配色：Cherry 默认把 Tab 栏（--sidebar 96% + --sidebar-foreground）和内容顶面
+   （--background 60% + --card）混成两种发灰的浅米色，压在暖杏底上像一条突兀的“刘海”。
+   这里统一回侧栏奶油色系：Tab 栏取侧栏色略向正文过渡（保留激活 Tab 的细微层次），内容顶面用侧栏色。 */
+:root:not(.dark) .shell-navigation-surface {
+  background-color: color-mix(in srgb, var(--sidebar) 86%, var(--background));
+}
+:root:not(.dark) [data-ui~='app.shell'] {
+  --shell-content-surface: var(--sidebar);
+}
+
 /* 顶部 Tab 栏 */
 [data-ui='app.focused-tab-button'] {
   border-radius: 8px;
@@ -886,6 +920,13 @@ a[data-ui='markdown.link']:hover {
 }
 [data-ui='chat.message-anchor-line.navigation'] [data-message-anchor-tick]:not([data-active='true']) > div {
   background-color: var(--muted-foreground) !important;
+}
+
+/* 刻度粗细对齐：Cherry 刻度高 1.5px，在 175% 缩放下 = 2.625 物理像素，而刻度间距 10px = 17.5 物理像素，
+   半个物理像素的相位交替，抗锯齿后就成了“粗一条细一条”。改成 3 物理像素高（3 / 1.75 ≈ 1.7143px），
+   每条刻度的像素覆盖完全一致，粗细统一。 */
+[data-ui='chat.message-anchor-line.navigation'] [data-message-anchor-tick] > div {
+  height: 1.7143px !important;
 }
 
 /* 12.2 消息大纲（消息右侧的标题大纲圆点，悬停展开为可点击的标题列表）：
