@@ -720,16 +720,6 @@ a[data-ui='markdown.link']:hover {
    09  界面细节
    ========================================================= */
 
-/* 浅色顶栏配色：Cherry 默认把 Tab 栏（--sidebar 96% + --sidebar-foreground）和内容顶面
-   （--background 60% + --card）混成两种发灰的浅米色，压在暖杏底上像一条突兀的“刘海”。
-   这里统一回侧栏奶油色系：Tab 栏取侧栏色略向正文过渡（保留激活 Tab 的细微层次），内容顶面用侧栏色。 */
-:root:not(.dark) .shell-navigation-surface {
-  background-color: color-mix(in srgb, var(--sidebar) 86%, var(--background));
-}
-:root:not(.dark) [data-ui~='app.shell'] {
-  --shell-content-surface: var(--sidebar);
-}
-
 /* 顶部 Tab 栏 */
 [data-ui='app.focused-tab-button'] {
   border-radius: 8px;
@@ -754,7 +744,9 @@ a[data-ui='markdown.link']:hover {
 }
 
 /* 导航栏底部渐变消隐：挂在整条 [data-conversation-shell-topbar]（w-full，含右侧图标区）上，
-   只挂 .home-navbar / .agent-navbar 会漏掉右侧一截 */
+   只挂 .home-navbar / .agent-navbar 会漏掉右侧一截。
+   渐变色必须跟内容顶面 --shell-content-surface 一致（回退 --background），不能用 --background：
+   浅色模式下内容顶面与正文底色并不相同，颜色不匹配会在顶栏下露出一条突兀的“刘海”色带。 */
 [data-conversation-shell-topbar] {
   position: relative;
   z-index: 10;
@@ -768,12 +760,20 @@ a[data-ui='markdown.link']:hover {
   height: 40px;
   background: linear-gradient(
     to bottom,
-    var(--background) 0%,
-    color-mix(in srgb, var(--background) 70%, transparent) 30%,
-    color-mix(in srgb, var(--background) 30%, transparent) 60%,
+    var(--shell-content-surface, var(--background)) 0%,
+    color-mix(in srgb, var(--shell-content-surface, var(--background)) 70%, transparent) 30%,
+    color-mix(in srgb, var(--shell-content-surface, var(--background)) 30%, transparent) 60%,
     transparent 100%
   );
   pointer-events: none;
+}
+
+/* 深色壳层层次：Cherry 默认把深色内容顶面、对话区都压成和 --background 一样的 #181715，整窗扁平。
+   照浅色模式的关系（外层壳较暗、内容面板略亮一层）：内容顶面用正文底混一点卡片色，
+   对话区透出内容顶面，Tab 栏 / 外框保持 --background。 */
+:root.dark [data-ui~='app.shell'].shell-navigation-surface {
+  --shell-content-surface: color-mix(in srgb, var(--background) 60%, var(--card));
+  --shell-conversation-surface: transparent;
 }
 
 /* 侧边栏列表项 */
@@ -920,6 +920,27 @@ a[data-ui='markdown.link']:hover {
 }
 [data-ui='chat.message-anchor-line.navigation'] [data-message-anchor-tick]:not([data-active='true']) > div {
   background-color: var(--muted-foreground) !important;
+}
+
+/* 越久远的消息刻度越淡：最近 20 条保持同样亮度，再往前每条递减 0.02，
+   最低 0.32（仍可看清）；激活 / 悬停 / 键盘聚焦的刻度保持 1。
+   用 sibling-count()/sibling-index() 按当前容器内刻度序号实时计算，
+   新消息追加后旧刻度会平滑变淡（Cherry 2.2.12 的 Chromium 156 支持）。 */
+[data-ui='chat.message-anchor-line.navigation'] {
+  --anchor-fade-plateau: 20;
+  --anchor-fade-step: 0.02;
+  --anchor-fade-min: 0.32;
+}
+[data-ui='chat.message-anchor-line.navigation'] [data-message-anchor-tick] {
+  opacity: clamp(
+    var(--anchor-fade-min),
+    calc(1 - (sibling-count() - sibling-index() - var(--anchor-fade-plateau)) * var(--anchor-fade-step)),
+    1
+  ) !important;
+  transition: opacity 150ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+[data-ui='chat.message-anchor-line.navigation'] [data-message-anchor-tick]:is([data-active='true'], :hover, :focus-visible) {
+  opacity: 1 !important;
 }
 
 /* 刻度粗细对齐：Cherry 刻度高 1.5px，在 175% 缩放下 = 2.625 物理像素，而刻度间距 10px = 17.5 物理像素，
